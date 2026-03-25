@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="color-scheme" content="light only">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Case Study — AI-Assisted Design System Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0f0f;
+    --ink-soft: #3a3a3a;
+    --ink-muted: #7a7a7a;
+    --paper: #ffffff;
+    --paper-warm: #f5f5f5;
+    --accent: #c84b31;
+    --accent-light: #f5e8e4;
+    --rule: #d8d2c8;
+    --code-bg: #1a1a2e;
+    --code-text: #a8d8ea;
+    --highlight: #fff3b0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root { color-scheme: light only; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    font-size: 16px;
+  }
+
+  /* Back Link */
+  .back-link {
+    position: fixed;
+    top: 32px;
+    left: 32px;
+    z-index: 1000;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  
+  .back-link:hover {
+    color: var(--accent);
+  }
+
+  /* ── COVER ── */
+  .cover {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--ink);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cover-left {
+    padding: 80px 60px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    z-index: 2;
+  }
+
+  .cover-right {
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cover-right::before {
+    content: '';
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.15);
+    top: -100px;
+    right: -100px;
+  }
+  .cover-right::after {
+    content: '';
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.1);
+    bottom: 60px;
+    left: -60px;
+  }
+
+  .cover-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .cover-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 5vw, 68px);
+    line-height: 1.1;
+    color: #fff;
+    margin-top: 40px;
+  }
+
+  .cover-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .cover-meta {
+    margin-top: 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .cover-meta span {
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+
+  .cover-meta strong {
+    color: rgba(255,255,255,0.7);
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+  }
+
+  .cover-stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .cover-stat {
+    background: rgba(255,255,255,0.08);
+    padding: 28px 24px;
+    backdrop-filter: blur(4px);
+  }
+
+  .cover-stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px;
+    color: #fff;
+    line-height: 1;
+    display: block;
+  }
+
+  .cover-stat-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-top: 6px;
+    display: block;
+  }
+
+  /* ── LAYOUT ── */
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+
+  .container-wide {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+
+  section {
+    padding: 100px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  section:last-child {
+    border-bottom: none;
+  }
+
+  /* ── SECTION LABELS ── */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 48px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .section-label::after {
+    content: '';
+    height: 1px;
+    width: 60px;
+    background: var(--accent);
+    opacity: 0.4;
+  }
+
+  /* ── TYPOGRAPHY ── */
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 4vw, 48px);
+    line-height: 1.15;
+    color: var(--ink);
+    margin-bottom: 28px;
+    font-weight: 700;
+  }
+
+  h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--ink);
+    margin-bottom: 16px;
+    font-weight: 400;
+  }
+
+  h4 {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+    margin-top: 32px;
+  }
+
+  p {
+    color: var(--ink-soft);
+    margin-bottom: 20px;
+    font-size: 16px;
+  }
+
+  p:last-child { margin-bottom: 0; }
+
+  .lead {
+    font-size: 20px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    font-weight: 300;
+    max-width: 680px;
+  }
+
+  /* ── PULL QUOTE ── */
+  .pull-quote {
+    border-left: 3px solid var(--accent);
+    padding: 20px 32px;
+    margin: 48px 0;
+    background: var(--accent-light);
+  }
+
+  .pull-quote p {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-style: italic;
+    color: var(--ink);
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  /* ── CODE BLOCKS ── */
+  .code-block {
+    background: var(--code-bg);
+    border-radius: 2px;
+    padding: 28px 32px;
+    margin: 32px 0;
+    overflow-x: auto;
+    position: relative;
+  }
+
+  .code-block-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+    position: absolute;
+    top: 12px;
+    right: 16px;
+  }
+
+  .code-block pre {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--code-text);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .code-block .kw { color: #ff9f43; }
+  .code-block .str { color: #a8d8ea; }
+  .code-block .cm { color: rgba(255,255,255,0.3); font-style: italic; }
+  .code-block .hl { background: rgba(255,255,255,0.06); display: block; margin: 0 -32px; padding: 0 32px; }
+
+  /* ── INSTRUCTION CARDS ── */
+  .instruction-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-top: 48px;
+  }
+
+  .instruction-card {
+    background: var(--paper-warm);
+    padding: 36px 32px;
+  }
+
+  .instruction-card:first-child {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .instruction-card:first-child h3 {
+    color: #fff;
+  }
+
+  .instruction-card:first-child p {
+    color: rgba(255,255,255,0.6);
+  }
+
+  .instruction-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .instruction-card:first-child .instruction-num {
+    color: rgba(255,255,255,0.3);
+  }
+
+  /* ── RULE LIST ── */
+  .rule-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .rule-list li {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: 16px;
+    align-items: start;
+    color: var(--ink-soft);
+    font-size: 15px;
+  }
+
+  .rule-list li:last-child {
+    border-bottom: none;
+  }
+
+  .rule-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-muted);
+    padding-top: 3px;
+  }
+
+  /* ── WORKFLOW STEPS ── */
+  .workflow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: 48px;
+    position: relative;
+  }
+
+  .workflow::before {
+    content: '';
+    position: absolute;
+    left: 20px;
+    top: 40px;
+    bottom: 40px;
+    width: 1px;
+    background: var(--rule);
+  }
+
+  .workflow-step {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 28px;
+    padding: 28px 0;
+    position: relative;
+  }
+
+  .workflow-dot {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 2px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+    transition: all 0.2s;
+  }
+
+  .workflow-step.active .workflow-dot {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .workflow-content h4 {
+    margin-top: 8px;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .workflow-content p {
+    font-size: 14px;
+    margin-bottom: 0;
+    margin-top: 6px;
+  }
+
+  /* ── COMPONENT DOC SHOWCASE ── */
+  .doc-showcase {
+    background: #fff;
+    border: 1px solid var(--rule);
+    padding: 0;
+    margin-top: 48px;
+    overflow: hidden;
+  }
+
+  .doc-header {
+    background: var(--ink);
+    padding: 24px 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .doc-header span {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+  }
+
+  .doc-header strong {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: rgba(255,255,255,0.8);
+    font-weight: 400;
+  }
+
+  .doc-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .doc-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+  }
+
+  .doc-dot:first-child { background: #ff5f57; }
+  .doc-dot:nth-child(2) { background: #febc2e; }
+  .doc-dot:nth-child(3) { background: #28c840; }
+
+  .doc-body {
+    padding: 40px 36px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .doc-body h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: var(--ink);
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+
+  .doc-body .doc-summary {
+    font-size: 15px;
+    color: var(--ink-muted);
+    margin-bottom: 32px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .doc-body h2 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    margin-top: 36px;
+    margin-bottom: 14px;
+  }
+
+  .doc-body p {
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+
+  .doc-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    font-size: 13px;
+  }
+
+  .doc-table th {
+    background: var(--paper-warm);
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 500;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+    border: 1px solid var(--rule);
+  }
+
+  .doc-table td {
+    padding: 10px 14px;
+    border: 1px solid var(--rule);
+    color: var(--ink-soft);
+    vertical-align: top;
+  }
+
+  .doc-table tr:nth-child(even) td {
+    background: var(--paper);
+  }
+
+  .doc-table code {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    background: var(--paper-warm);
+    padding: 1px 5px;
+    border-radius: 2px;
+    color: var(--accent);
+  }
+
+  .state-table tr td:first-child {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .doc-principles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--rule);
+    margin-top: 16px;
+    border: 1px solid var(--rule);
+  }
+
+  .doc-principle {
+    background: #fff;
+    padding: 18px 20px;
+  }
+
+  .doc-principle h4 {
+    margin-top: 0;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .doc-principle p {
+    font-size: 13px;
+    margin: 0;
+    color: var(--ink-muted);
+  }
+
+  .doc-guidance {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .doc-do, .doc-dont {
+    font-size: 13px;
+    padding: 10px 14px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    line-height: 1.5;
+  }
+
+  .doc-do {
+    background: #f0f8f0;
+    border-left: 2px solid #4caf50;
+    color: var(--ink-soft);
+  }
+
+  .doc-dont {
+    background: #fff5f5;
+    border-left: 2px solid #ef5350;
+    color: var(--ink-soft);
+  }
+
+  .doc-do .icon, .doc-dont .icon {
+    flex-shrink: 0;
+    font-size: 14px;
+    margin-top: 1px;
+  }
+
+  /* ── LEARNINGS ── */
+  .learning-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 48px;
+  }
+
+  .learning-card {
+    padding: 32px 28px;
+    background: var(--paper-warm);
+    position: relative;
+  }
+
+  .learning-card::before {
+    content: attr(data-num);
+    font-family: 'Playfair Display', serif;
+    font-size: 64px;
+    color: rgba(0,0,0,0.05);
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    line-height: 1;
+  }
+
+  .learning-card h3 {
+    font-size: 16px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+
+  .learning-card p {
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  /* ── COMPONENTS TABLE ── */
+  .components-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 32px;
+    font-size: 14px;
+  }
+
+  .components-table th {
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 2px solid var(--ink);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .components-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink-soft);
+    vertical-align: middle;
+  }
+
+  .components-table tr:hover td {
+    background: var(--paper-warm);
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.05em;
+    padding: 3px 8px;
+    border-radius: 1px;
+    text-transform: uppercase;
+  }
+
+  .badge-web { background: #e8f0fe; color: #1a56db; }
+  .badge-app { background: #e8f8f0; color: #0f7c3a; }
+  .badge-done { background: var(--ink); color: #fff; }
+  .badge-partial { background: var(--paper-warm); color: var(--ink-muted); border: 1px solid var(--rule); }
+
+  /* ── FOOTER ── */
+  .doc-footer {
+    background: var(--ink);
+    padding: 80px 40px;
+    text-align: center;
+  }
+
+  .doc-footer p {
+    color: rgba(255,255,255,0.3);
+    font-size: 13px;
+    margin: 0;
+  }
+
+  .doc-footer strong {
+    color: rgba(255,255,255,0.6);
+    font-weight: 400;
+  }
+
+  /* ── HIGHLIGHT BOX ── */
+  .highlight-box {
+    background: var(--highlight);
+    border-left: 3px solid #f0c000;
+    padding: 16px 20px;
+    margin: 20px 0;
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  .highlight-box strong {
+    font-weight: 500;
+  }
+
+  /* ── FORCE LIGHT MODE ── */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #0f0f0f;
+      --ink-soft: #3a3a3a;
+      --ink-muted: #7a7a7a;
+      --paper: #ffffff;
+      --paper-warm: #f5f5f5;
+      --accent: #c84b31;
+      --accent-light: #f5e8e4;
+      --rule: #d8d2c8;
+      --highlight: #fff3b0;
+    }
+    body {
+      background: #ffffff !important;
+      color: #0f0f0f !important;
+    }
+    h2, h3, h4 { color: #0f0f0f !important; }
+    p { color: #3a3a3a !important; }
+    section { background: #ffffff !important; }
+    .instruction-card { background: #f5f5f5 !important; }
+    .instruction-card:first-child { background: #0f0f0f !important; }
+    .learning-card { background: #f5f5f5 !important; }
+    .workflow-dot { background: #ffffff !important; }
+    .doc-body { background: #ffffff !important; }
+    .doc-showcase { background: #ffffff !important; }
+    .doc-principle { background: #ffffff !important; }
+    .doc-table tr:nth-child(even) td { background: #f5f5f5 !important; }
+    .pull-quote { background: #f5e8e4 !important; }
+    .highlight-box { background: #fff3b0 !important; }
+    .rule-list li { border-color: #d8d2c8 !important; }
+    .components-table td { border-color: #d8d2c8 !important; }
+    .components-table tr:hover td { background: #f5f5f5 !important; }
+  }
+
+  /* responsive */
+  @media (max-width: 768px) {
+    .cover { grid-template-columns: 1fr; }
+    .cover-right { display: none; }
+    .instruction-grid { grid-template-columns: 1fr; }
+    .learning-grid { grid-template-columns: 1fr; }
+    .doc-principles { grid-template-columns: 1fr; }
+    .container, .container-wide { padding: 0 24px; }
+    section { padding: 60px 0; }
+    .back-link { top: 20px; left: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<a href="index.html" class="back-link">← Back to Portfolio</a>
+
+<!-- COVER -->
+<div class="cover">
+  <div class="cover-left">
+    <div>
+      <div class="cover-tag">Case Study — Design Systems × AI</div>
+    </div>
+    <div>
+      <h1 class="cover-title">Building a Design System <em>Documentation Agent</em></h1>
+      <div class="cover-meta">
+        <span>Project</span>
+        <strong>Zeroheight Component Documentation</strong>
+        <span style="margin-top:12px">Scope</span>
+        <strong>Web + React Native · 15 Components</strong>
+        <span style="margin-top:12px">Method</span>
+        <strong>Claude AI + Figma MCP Integration</strong>
+      </div>
+    </div>
+    <div class="cover-meta">
+      <span>2025 — 2026</span>
+    </div>
+  </div>
+  <div class="cover-right">
+    <div class="cover-stat-grid">
+      <div class="cover-stat">
+        <span class="cover-stat-num">15</span>
+        <span class="cover-stat-label">Components documented</span>
+      </div>
+      <div class="cover-stat">
+        <span class="cover-stat-num">2</span>
+        <span class="cover-stat-label">Platforms (Web + App)</span>
+      </div>
+      <div class="cover-stat">
+        <span class="cover-stat-num">0</span>
+        <span class="cover-stat-label">Invented properties</span>
+      </div>
+      <div class="cover-stat">
+        <span class="cover-stat-num">5</span>
+        <span class="cover-stat-label">Reference systems</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- SECTION 1: THE BRIEF -->
+<section>
+  <div class="container">
+    <div class="section-label">01 — The Brief</div>
+    <h2>An agent built on<br>a single constraint</h2>
+    <p class="lead">The project began with a clear but demanding premise: use AI to generate production-ready design system documentation — but only document what actually exists. No assumptions. No extrapolation.</p>
+
+    <div class="pull-quote">
+      <p>"Document what exists, not what should exist. Be a precise documentarian, not a creative designer."</p>
+    </div>
+
+    <p>The challenge was creating a repeatable, trustworthy documentation process. Design systems fail when documentation drifts from the components engineers actually build. The goal was to eliminate that drift from the start by anchoring everything to Figma as the single source of truth.</p>
+
+    <p>Claude was given a structured set of instructions defining exactly how to behave as a documentation agent — covering structure, tone, sourcing, and critically, what to do when Figma data seemed incomplete or ambiguous.</p>
+
+    <div class="instruction-grid">
+      <div class="instruction-card">
+        <span class="instruction-num">Core principle</span>
+        <h3>Conservative documentation</h3>
+        <p>Only document properties present in the Figma MCP TypeScript interface. Use exact property names, exact value types, exact enum values. Do not add properties based on HTML standards, other design systems, or intuition.</p>
+      </div>
+      <div class="instruction-card">
+        <span class="instruction-num">Language</span>
+        <h3>British English throughout</h3>
+        <p>Modelled on established design systems — Material Design 3, Atlassian, Shopify Polaris, GOV.UK, and eBay Playbook — using a confident, directive tone aimed at designers rather than developers.</p>
+      </div>
+      <div class="instruction-card">
+        <span class="instruction-num">Structure</span>
+        <h3>Fixed section order</h3>
+        <p>Every component page follows the same template: Overview → Principles → When to use / not use → Anatomy → Options → States → Usage guidance → Content guidelines → Behaviour → Accessibility → Implementation notes → Related components.</p>
+      </div>
+      <div class="instruction-card">
+        <span class="instruction-num">Evidence</span>
+        <h3>Always cite sources</h3>
+        <p>Usage guidance must link to authoritative sources — Nielsen Norman Group, WCAG guidelines, GOV.UK Design System, Material Design. Accessibility requirements must cite WCAG, WebAIM, or the ARIA Authoring Practices Guide.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- SECTION 2: INSTRUCTIONS -->
+<section>
+  <div class="container">
+    <div class="section-label">02 — The Instructions</div>
+    <h2>Rules given to the agent</h2>
+    <p class="lead">The instructions were refined iteratively. Initial sessions revealed where assumptions crept in — and the rules were tightened accordingly.</p>
+
+    <h4>Critical rules established</h4>
+    <ul class="rule-list">
+      <li>
+        <span class="rule-num">01</span>
+        <span>Only document what exists in the Figma MCP response. Never invent properties, states, or features. If something is not in the MCP response, it does not exist for documentation purposes.</span>
+      </li>
+      <li>
+        <span class="rule-num">02</span>
+        <span>Verify everything against MCP data before writing. Review the TypeScript interface, list only the properties shown, use exact property names and types, and cross-reference continuously whilst writing.</span>
+      </li>
+      <li>
+        <span class="rule-num">03</span>
+        <span>Use <code style="font-family:monospace;font-size:13px;background:#f2ede6;padding:1px 4px">variant</code>, <code style="font-family:monospace;font-size:13px;background:#f2ede6;padding:1px 4px">boolean</code>, or <code style="font-family:monospace;font-size:13px;background:#f2ede6;padding:1px 4px">string</code> as property types — never the word <em>enum</em>.</span>
+      </li>
+      <li>
+        <span class="rule-num">04</span>
+        <span>Editable content (text in <code style="font-family:monospace;font-size:13px;background:#f2ede6;padding:1px 4px">{curly braces}</code> in Figma) goes in a separate Editable content table with columns: Element | Default | Notes. It is not a component property.</span>
+      </li>
+      <li>
+        <span class="rule-num">05</span>
+        <span>Document nested component properties using dot notation — for example, <code style="font-family:monospace;font-size:13px;background:#f2ede6;padding:1px 4px">userFeedback.state</code> — to show hierarchy clearly.</span>
+      </li>
+      <li>
+        <span class="rule-num">06</span>
+        <span>States must be formatted as a table, not as bullet points. Principles must use heading styles, not bold text. Related components are bold names only — no link syntax.</span>
+      </li>
+      <li>
+        <span class="rule-num">07</span>
+        <span>When MCP enum values appear incomplete, note the discrepancy. Do not fill gaps with assumed values. Visual inspection of Figma is permitted to supplement, but must be verified.</span>
+      </li>
+      <li>
+        <span class="rule-num">08</span>
+        <span>For React Native / app documentation, remove web-specific interaction states (hover, focus) and include only mobile-relevant states: Default, Active, Disabled, Error, Success.</span>
+      </li>
+    </ul>
+
+    <div class="highlight-box">
+      <strong>How the instructions evolved:</strong> The first session (Text Input) revealed that Claude would add properties like <code style="font-family:monospace;font-size:13px">disabled</code>, <code style="font-family:monospace;font-size:13px">readonly</code>, and <code style="font-family:monospace;font-size:13px">maxLength</code> based on HTML standards — none of which existed in the Figma component. These corrections led directly to Rule 01 and Rule 02 being formalised and added to the project instructions.
+    </div>
+  </div>
+</section>
+
+
+<!-- SECTION 3: FIGMA MCP -->
+<section>
+  <div class="container">
+    <div class="section-label">03 — Figma MCP Integration</div>
+    <h2>How the agent accessed<br>component data</h2>
+    <p class="lead">Figma's Model Context Protocol (MCP) provided a direct programmatic connection between Claude and the design file — eliminating the need to manually describe components.</p>
+
+    <p>Rather than copy-pasting component properties or describing them in text, Claude called the Figma MCP tools directly within each documentation session. This meant every property name, type, and value came from the actual component definition — not from memory or inference.</p>
+
+    <h4>The three MCP tools used</h4>
+
+    <div class="workflow">
+      <div class="workflow-step active">
+        <div class="workflow-dot">01</div>
+        <div class="workflow-content">
+          <h4>get_design_context</h4>
+          <p>The primary tool. Returns the component's TypeScript interface — the authoritative list of all configurable properties, their types, and default values. This formed the basis for every Options table.</p>
+        </div>
+      </div>
+      <div class="workflow-step active">
+        <div class="workflow-dot">02</div>
+        <div class="workflow-content">
+          <h4>get_metadata</h4>
+          <p>Returns the component's structural information, including variant names and node IDs for sub-components. Used to discover nested component hierarchy before calling get_design_context on each sub-component.</p>
+        </div>
+      </div>
+      <div class="workflow-step active">
+        <div class="workflow-dot">03</div>
+        <div class="workflow-content">
+          <h4>get_screenshot</h4>
+          <p>Visual confirmation. Used to verify the anatomy diagram, check that documented variants matched visual appearances, and supplement MCP data when enum values appeared incomplete in the TypeScript response.</p>
+        </div>
+      </div>
+    </div>
+
+    <h4>Example MCP call</h4>
+    <div class="code-block">
+      <div class="code-block-label">Figma MCP · get_design_context</div>
+      <pre><span class="cm">// Step 1: Extract the component's TypeScript interface</span>
+<span class="kw">Figma</span>.get_design_context({
+  <span class="str">fileKey</span>: <span class="str">"gFA4WJzBdMsPehg6rDUqsR"</span>,
+  <span class="str">nodeId</span>:  <span class="str">"10032-2775"</span>,   <span class="cm">// Text Input component</span>
+  <span class="str">clientLanguages</span>: <span class="str">"unknown"</span>,
+  <span class="str">clientFrameworks</span>: <span class="str">"unknown"</span>
+})
+
+<span class="cm">// Returns TypeScript interface:</span>
+<span class="hl"><span class="kw">interface</span> TextInputProps {
+  showFormLabel<span class="kw">?:</span> <span class="str">boolean</span>;           <span class="cm">// default: true</span>
+  showUserFeedback<span class="kw">?:</span> <span class="str">boolean</span>;        <span class="cm">// default: false</span>
+}</span>
+
+<span class="cm">// Step 2: Get nested component properties separately</span>
+<span class="kw">Figma</span>.get_design_context({
+  <span class="str">fileKey</span>: <span class="str">"gFA4WJzBdMsPehg6rDUqsR"</span>,
+  <span class="str">nodeId</span>:  <span class="str">"1:683"</span>   <span class="cm">// .formLabel sub-component</span>
+})
+
+<span class="cm">// Returns nested interface:</span>
+<span class="kw">interface</span> FormLabelProps {
+  label<span class="kw">?:</span> <span class="str">string</span>;
+  hasIcon<span class="kw">?:</span> <span class="str">boolean</span>;
+  hasUnderline<span class="kw">?:</span> <span class="str">boolean</span>;
+}</pre>
+    </div>
+
+    <h4>Key limitations discovered</h4>
+    <ul class="rule-list">
+      <li>
+        <span class="rule-num">⚠</span>
+        <span><strong>Incomplete enum values.</strong> The Selection component's <code style="font-family:monospace;font-size:13px;background:#f2ede6;padding:1px 4px">state</code> property returned only <code style="font-family:monospace;font-size:13px;background:#f2ede6;padding:1px 4px">"Default"</code> in the TypeScript interface, when the component actually had seven states. Visual inspection of Figma supplemented the incomplete response.</span>
+      </li>
+      <li>
+        <span class="rule-num">⚠</span>
+        <span><strong>Nested components require separate calls.</strong> Instances of sub-components (e.g. <code style="font-family:monospace;font-size:13px;background:#f2ede6;padding:1px 4px">.userFeedback</code>, <code style="font-family:monospace;font-size:13px;background:#f2ede6;padding:1px 4px">.inputElement</code>) are not exposed in the parent component's MCP response. Each sub-component node ID must be called individually.</span>
+      </li>
+      <li>
+        <span class="rule-num">⚠</span>
+        <span><strong>Design variants ≠ configurable properties.</strong> The Checkbox component had Warning, Critical, and Inactive visual states in Figma that were <em>not</em> exposed as configurable properties through MCP. Only the MCP-exposed properties were documented; the rest were noted in Implementation notes.</span>
+      </li>
+      <li>
+        <span class="rule-num">⚠</span>
+        <span><strong>Typos are preserved exactly.</strong> The List Item component's colour variants included <code style="font-family:monospace;font-size:13px;background:#f2ede6;padding:1px 4px">"fuschia"</code> and <code style="font-family:monospace;font-size:13px;background:#f2ede6;padding:1px 4px">"pruple"</code> in the MCP data. These were documented verbatim and flagged for design team verification.</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+
+<!-- SECTION 4: COMPONENTS TABLE -->
+<section>
+  <div class="container-wide">
+    <div class="section-label">04 — Components Documented</div>
+    <h2>Full component inventory</h2>
+    <p>Fifteen components documented across two platforms, following an identical structure throughout.</p>
+
+    <table class="components-table">
+      <thead>
+        <tr>
+          <th>Component</th>
+          <th>Platform</th>
+          <th>Status</th>
+          <th>Notable discovery</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Text Input</strong></td>
+          <td><span class="badge badge-web">Web</span></td>
+          <td><span class="badge badge-done">Complete</span></td>
+          <td>Established core documentation pattern; first case of removing assumed HTML properties</td>
+        </tr>
+        <tr>
+          <td><strong>Text Area</strong></td>
+          <td><span class="badge badge-web">Web</span></td>
+          <td><span class="badge badge-done">Complete</span></td>
+          <td>Introduced dot notation for nested component properties</td>
+        </tr>
+        <tr>
+          <td><strong>Dropdown / OptionMenu</strong></td>
+          <td><span class="badge badge-web">Web</span></td>
+          <td><span class="badge badge-done">Complete</span></td>
+          <td>Radio button references removed after correction — only checkboxes exist in this component</td>
+        </tr>
+        <tr>
+          <td><strong>Checkbox</strong></td>
+          <td><span class="badge badge-web">Web</span></td>
+          <td><span class="badge badge-done">Complete</span></td>
+          <td>Key distinction: Figma design variants vs MCP-exposed configurable properties</td>
+        </tr>
+        <tr>
+          <td><strong>Date Picker</strong></td>
+          <td><span class="badge badge-web">Web</span></td>
+          <td><span class="badge badge-done">Complete</span></td>
+          <td>Dual input method: manual entry (dd/mm/yyyy) + native browser calendar picker</td>
+        </tr>
+        <tr>
+          <td><strong>Selection</strong></td>
+          <td><span class="badge badge-web">Web</span></td>
+          <td><span class="badge badge-done">Complete</span></td>
+          <td>MCP returned incomplete enum values; visual inspection used to supplement</td>
+        </tr>
+        <tr>
+          <td><strong>Content Card</strong></td>
+          <td><span class="badge badge-web">Web</span></td>
+          <td><span class="badge badge-done">Complete</span></td>
+          <td>Amended mid-session to match established structure after comparison with Text Input</td>
+        </tr>
+        <tr>
+          <td><strong>Icon Card</strong></td>
+          <td><span class="badge badge-web">Web</span></td>
+          <td><span class="badge badge-done">Complete</span></td>
+          <td>Horizontal and vertical layouts have different properties; inline depends on appearance: none</td>
+        </tr>
+        <tr>
+          <td><strong>Media Card</strong></td>
+          <td><span class="badge badge-web">Web</span></td>
+          <td><span class="badge badge-done">Complete</span></td>
+          <td>Session focused on visual do/don't examples using real design tokens</td>
+        </tr>
+        <tr>
+          <td><strong>List Item</strong></td>
+          <td><span class="badge badge-web">Web</span></td>
+          <td><span class="badge badge-done">Complete</span></td>
+          <td>Typos in Figma (fuschia, pruple) documented verbatim and flagged</td>
+        </tr>
+        <tr>
+          <td><strong>Text Input</strong></td>
+          <td><span class="badge badge-app">App</span></td>
+          <td><span class="badge badge-done">Complete</span></td>
+          <td>Web states removed; touch interaction and virtual keyboard context added</td>
+        </tr>
+        <tr>
+          <td><strong>Text Area</strong></td>
+          <td><span class="badge badge-app">App</span></td>
+          <td><span class="badge badge-done">Complete</span></td>
+          <td>React Native adaptation; no hover or focus states</td>
+        </tr>
+        <tr>
+          <td><strong>Dropdown / OptionMenu</strong></td>
+          <td><span class="badge badge-app">App</span></td>
+          <td><span class="badge badge-done">Complete</span></td>
+          <td>Bottom sheet presentation documented as standard mobile pattern</td>
+        </tr>
+        <tr>
+          <td><strong>Checkbox</strong></td>
+          <td><span class="badge badge-app">App</span></td>
+          <td><span class="badge badge-done">Complete</span></td>
+          <td>React Native adaptation of web documentation</td>
+        </tr>
+        <tr>
+          <td><strong>Date Picker</strong></td>
+          <td><span class="badge badge-app">App</span></td>
+          <td><span class="badge badge-done">Complete</span></td>
+          <td>Native date picker patterns; no browser calendar integration</td>
+        </tr>
+        <tr>
+          <td><strong>Tooltip</strong></td>
+          <td><span class="badge badge-web">Web</span></td>
+          <td><span class="badge badge-partial">Incomplete</span></td>
+          <td>Figma MCP connectivity failed; component documentation not produced</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+
+<!-- SECTION 5: COMPONENT SHOWCASE -->
+<section>
+  <div class="container">
+    <div class="section-label">05 — Component in Full</div>
+    <h2>Text Input — the component<br>that set the standard</h2>
+    <p class="lead">The Text Input was the first component documented in this project. Every structural decision made here became the template for all subsequent components.</p>
+    <p>Below is an excerpt from the final documentation, showing the structure, property table format, principles, states table, and usage guidance as they appear in Zeroheight.</p>
+  </div>
+
+  <div class="container-wide">
+    <div class="doc-showcase">
+      <div class="doc-header">
+        <div class="doc-dots">
+          <div class="doc-dot"></div>
+          <div class="doc-dot"></div>
+          <div class="doc-dot"></div>
+        </div>
+        <strong>Text Input · Zeroheight · Web Components</strong>
+        <span>node-id: 10032-2775</span>
+      </div>
+      <div class="doc-body">
+
+        <h1>Text Input</h1>
+        <p class="doc-summary">A single-line field that allows users to enter and edit short text values such as names, email addresses, search queries, and reference numbers.</p>
+
+        <h2>Overview</h2>
+        <p>Text Input is a fundamental form component that accepts a single line of text input. It supports a label, helper text, validation feedback, and icon affordances. Use it for concise, structured data entry where the expected response fits comfortably on one line.</p>
+
+        <h2>Principles</h2>
+        <div class="doc-principles">
+          <div class="doc-principle">
+            <h4>Performant</h4>
+            <p>Renders without unnecessary re-renders. Feedback states are applied at the component level without triggering full-page updates.</p>
+          </div>
+          <div class="doc-principle">
+            <h4>Accessible</h4>
+            <p>Associates labels with inputs programmatically. Supports keyboard navigation and communicates validation errors to screen readers.</p>
+          </div>
+          <div class="doc-principle">
+            <h4>Responsive</h4>
+            <p>Adapts to its container width. Does not overflow or truncate at small viewport sizes.</p>
+          </div>
+          <div class="doc-principle">
+            <h4>Forgiving</h4>
+            <p>Supports inline validation with clear, constructive feedback. Does not block progression until the user has had a chance to correct errors.</p>
+          </div>
+        </div>
+
+        <h2>Options</h2>
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Type</th>
+              <th>Values</th>
+              <th>Use</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>showFormLabel</strong></td>
+              <td><code>boolean</code></td>
+              <td><code>true</code> / <code>false</code></td>
+              <td>Toggles the visible label above the input. Default: true. Always show a label unless space is critically constrained and an accessible alternative (e.g. aria-label) is in place.</td>
+            </tr>
+            <tr>
+              <td><strong>showUserFeedback</strong></td>
+              <td><code>boolean</code></td>
+              <td><code>true</code> / <code>false</code></td>
+              <td>Toggles the UserFeedback sub-component below the input. Default: false. Enable when validation, help text, or contextual messaging needs to be shown.</td>
+            </tr>
+            <tr>
+              <td><strong>inputElement.state</strong></td>
+              <td><code>variant</code></td>
+              <td><code>Default</code> / <code>Hover</code> / <code>Active</code> / <code>Warning</code> / <code>Critical</code> / <code>Focus</code> / <code>Inactive / disabled</code></td>
+              <td>Controls the visual state of the input element. Apply Warning or Critical to communicate validation outcomes. Inactive / disabled prevents user interaction.</td>
+            </tr>
+            <tr>
+              <td><strong>inputElement.hasIcon</strong></td>
+              <td><code>boolean</code></td>
+              <td><code>true</code> / <code>false</code></td>
+              <td>Shows a trailing icon within the input. Use for affordances such as password visibility, date picker, or clear actions.</td>
+            </tr>
+            <tr>
+              <td><strong>inputText.displayType</strong></td>
+              <td><code>variant</code></td>
+              <td><code>placeholder</code> / <code>user entered</code> / <code>empty (no text)</code></td>
+              <td>Controls the visual treatment of the text within the input. Placeholder uses secondary colour; user entered uses active colour; empty renders no text.</td>
+            </tr>
+            <tr>
+              <td><strong>userFeedback.state</strong></td>
+              <td><code>variant</code></td>
+              <td><code>Critical</code> / <code>Info</code> / <code>Tick</code> / <code>Positive</code></td>
+              <td>Sets the semantic intent of the feedback message. Match this to inputElement.state — use Critical together with the Critical input state.</td>
+            </tr>
+            <tr>
+              <td><strong>userFeedback.type</strong></td>
+              <td><code>variant</code></td>
+              <td><code>Default</code> / <code>Subtle</code> / <code>White Bg</code></td>
+              <td>Controls the visual weight of the feedback container. Use White Bg when the component sits on a non-standard background colour.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2>Editable Content</h2>
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th>Element</th>
+              <th>Default</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>formLabel.label</strong></td>
+              <td>{Label}</td>
+              <td>Provide a concise, descriptive label. Use sentence case. Avoid placeholder-style labels.</td>
+            </tr>
+            <tr>
+              <td><strong>inputText.inputText</strong></td>
+              <td>{Input text}</td>
+              <td>The value shown inside the input. In design, use realistic placeholder content to reflect expected data.</td>
+            </tr>
+            <tr>
+              <td><strong>userFeedback.message</strong></td>
+              <td>{Message}</td>
+              <td>Keep feedback messages concise and instructional. Tell the user what went wrong and how to fix it.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2>States</h2>
+        <table class="doc-table state-table">
+          <thead>
+            <tr>
+              <th>State</th>
+              <th>Trigger</th>
+              <th>Visual indicator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Default</td>
+              <td>Initial render; no user interaction</td>
+              <td>Standard border colour; placeholder text if no value present</td>
+            </tr>
+            <tr>
+              <td>Hover</td>
+              <td>Pointer device moves over the input</td>
+              <td>Slightly elevated border colour indicating interactivity</td>
+            </tr>
+            <tr>
+              <td>Focus</td>
+              <td>Input receives keyboard or pointer focus</td>
+              <td>Prominent border with focus ring meeting WCAG 2.2 §2.4.11</td>
+            </tr>
+            <tr>
+              <td>Active</td>
+              <td>User is actively typing</td>
+              <td>Active border colour; text rendered in active colour token</td>
+            </tr>
+            <tr>
+              <td>Warning</td>
+              <td>Value passes format check but requires attention</td>
+              <td>Warning border and icon; amber UserFeedback message</td>
+            </tr>
+            <tr>
+              <td>Critical</td>
+              <td>Value fails validation or required field is empty on submit</td>
+              <td>Critical border and icon; red UserFeedback message</td>
+            </tr>
+            <tr>
+              <td>Inactive / Disabled</td>
+              <td>Input is unavailable for interaction</td>
+              <td>Reduced opacity; cursor: not-allowed; not keyboard-reachable</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2>Usage Guidance</h2>
+        <div class="doc-guidance">
+          <div class="doc-do">
+            <span class="icon">✅</span>
+            <span>Always provide a visible label. Users complete labelled forms significantly faster and with fewer errors than those using placeholder-only inputs. — <em>Nielsen Norman Group: Placeholders in Form Fields Are Harmful</em></span>
+          </div>
+          <div class="doc-do">
+            <span class="icon">✅</span>
+            <span>Display validation errors inline, adjacent to the field that triggered them. Inline errors are resolved faster than summary-only error patterns. — <em>Baymard Institute: Usability of Form Validation</em></span>
+          </div>
+          <div class="doc-do">
+            <span class="icon">✅</span>
+            <span>Use the Critical state with a descriptive UserFeedback message explaining what went wrong and how to fix it. Error messages should be instructional, not accusatory. — <em>GOV.UK Design System: Error messages</em></span>
+          </div>
+          <div class="doc-dont">
+            <span class="icon">❌</span>
+            <span>Do not use placeholder text as a substitute for a label. Placeholder text disappears as soon as the user begins typing, leaving no reference for what was required. — <em>WCAG 2.2 Success Criterion 1.3.5</em></span>
+          </div>
+          <div class="doc-dont">
+            <span class="icon">❌</span>
+            <span>Do not trigger validation on every keystroke. Validate on blur or on form submission to avoid interrupting the user mid-entry. — <em>Nielsen Norman Group: Indicators, Validations, and Notifications</em></span>
+          </div>
+          <div class="doc-dont">
+            <span class="icon">❌</span>
+            <span>Do not use Text Input for multi-line content such as descriptions, comments, or messages. Use Text Area instead.</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- SECTION 6: KEY LEARNINGS -->
+<section>
+  <div class="container">
+    <div class="section-label">06 — Key Learnings</div>
+    <h2>What this project proved</h2>
+    <p class="lead">The process surfaced reusable lessons for anyone building AI-assisted documentation at scale.</p>
+
+    <div class="learning-grid">
+      <div class="learning-card" data-num="1">
+        <h3>Constraints produce quality</h3>
+        <p>The single rule — document only what exists in Figma — eliminated the most common failure mode of AI-assisted documentation: confident fabrication. Tight constraints made the output trustworthy.</p>
+      </div>
+      <div class="learning-card" data-num="2">
+        <h3>MCP has real limits</h3>
+        <p>TypeScript interfaces returned by the Figma MCP sometimes show incomplete enum values. Visual inspection is a necessary supplement, not a fallback. Both data sources are required for accuracy.</p>
+      </div>
+      <div class="learning-card" data-num="3">
+        <h3>Structure scales better than freeform</h3>
+        <p>Fixing the section order early meant every component could be documented in the same session flow. The template became invisible — designers read the documentation without thinking about its structure.</p>
+      </div>
+      <div class="learning-card" data-num="4">
+        <h3>Correction is part of the process</h3>
+        <p>The most valuable sessions involved corrections. When a wrong assumption was caught and documented as a rule, it prevented the same mistake across all future components.</p>
+      </div>
+      <div class="learning-card" data-num="5">
+        <h3>Platform differences are real</h3>
+        <p>React Native documentation required genuine structural changes — not just rewording. Removing hover and focus states, and accounting for touch and virtual keyboard behaviour, produced meaningfully different documentation.</p>
+      </div>
+      <div class="learning-card" data-num="6">
+        <h3>Citations build credibility</h3>
+        <p>Every usage guidance rule is backed by an authoritative source. This means designers can follow guidance confidently and trace the rationale — rather than accepting assertions on faith.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- FOOTER -->
+<div class="doc-footer">
+  <p>Case Study — <strong>Zeroheight Design System Documentation</strong><br>Built with Claude AI + Figma MCP · 2025–2026</p>
+</div>
+
+</body>
+</html>

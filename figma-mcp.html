@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Figma MCP Design-to-Code Case Study</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: #f3f5f8;
+            color: #21272a;
+            line-height: 1.6;
+        }
+
+        /* Back Link */
+        .back-link {
+            position: fixed;
+            top: 32px;
+            left: 32px;
+            z-index: 1000;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: color 0.2s;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px 16px;
+            border-radius: 4px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .back-link:hover {
+            color: #ffffff;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        
+        @media (max-width: 767px) {
+            .back-link { top: 20px; left: 20px; font-size: 10px; padding: 6px 12px; }
+        }
+
+        /* ═══ HERO ═══ */
+        .hero {
+            background: #21272a;
+            color: #ffffff;
+            padding: 80px 120px;
+            text-align: center;
+        }
+
+        @media (max-width: 1023px) { .hero { padding: 80px 32px; } }
+        @media (max-width: 767px)  { .hero { padding: 60px 24px; } }
+
+        .hero h1 {
+            font-size: 48px;
+            font-weight: 600;
+            line-height: 56px;
+            margin-bottom: 16px;
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            font-weight: 400;
+            line-height: 28px;
+            color: #dde1e6;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        /* ═══ SECTION ═══ */
+        .section {
+            padding: 80px 120px;
+            background: #ffffff;
+        }
+
+        .section-alt {
+            background: #f3f5f8;
+        }
+
+        @media (min-width: 1024px) and (max-width: 1439px) {
+            .section {
+                padding-left:  clamp(32px, calc(32px + (100vw - 1024px) * 0.2115), 120px);
+                padding-right: clamp(32px, calc(32px + (100vw - 1024px) * 0.2115), 120px);
+            }
+        }
+
+        @media (max-width: 1023px) { .section { padding: 64px 32px; } }
+        @media (max-width: 767px)  { .section { padding: 48px 24px; } }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h2 {
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 36px;
+            margin-bottom: 16px;
+            color: #21272a;
+        }
+
+        .section-intro {
+            font-size: 16px;
+            font-weight: 400;
+            line-height: 24px;
+            color: #4b5158;
+            margin-bottom: 40px;
+            max-width: 800px;
+        }
+
+        /* ═══ CODE BLOCK ═══ */
+        .code-example {
+            background: #1e1e1e;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 32px 0;
+            overflow-x: auto;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            border: 1px solid #2d2d2d;
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #333;
+        }
+
+        .code-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: #858585;
+        }
+
+        .code-lang {
+            background: #0074bf;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        pre {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #d4d4d4;
+            margin: 0;
+        }
+
+        .token { color: #ce9178; }
+        .property { color: #9cdcfe; }
+        .value { color: #b5cea8; }
+        .comment { color: #6a9955; }
+        .keyword { color: #569cd6; }
+
+        /* ═══ ALL BUTTON VARIANTS ═══ */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 24px;
+            letter-spacing: 0px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s;
+            border: none;
+        }
+
+        .btn-small {
+            padding: 12px;
+            font-size: 14px;
+            line-height: 20px;
+        }
+
+        .btn-brand { background: #0074bf; color: #ffffff; }
+        .btn-brand:hover { background: #0652ae; }
+
+        .btn-default { background: #ffffff; color: #21272a; border: 1px solid #dde1e6; }
+        .btn-default:hover { background: #f3f5f8; border-color: #bdc3c9; }
+
+        .btn-secondary { background: #f3f5f8; color: #21272a; }
+        .btn-secondary:hover { background: #ebeef2; }
+
+        .btn-positive { background: #1b883c; color: #ffffff; }
+        .btn-positive:hover { background: #0e6027; }
+
+        .btn-critical { background: #d60023; color: #ffffff; }
+        .btn-critical:hover { background: #942151; }
+
+        .btn-warning { background: #db3907; color: #ffffff; }
+        .btn-warning:hover { background: #b72900; }
+
+        .btn-informative { background: #0652ae; color: #ffffff; }
+        .btn-informative:hover { background: #00398a; }
+
+        .btn-tertiary { background: transparent; color: #21272a; border: 1px solid #21272a; }
+        .btn-tertiary:hover { background: #f3f5f8; }
+
+        .btn-plain {
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 24px;
+            letter-spacing: 0px;
+            background: transparent;
+            color: #0074bf;
+            text-decoration: underline;
+            border: none;
+            border-radius: 0;
+            cursor: pointer;
+            transition: color 0.15s;
+        }
+        .btn-plain:hover { color: #0652ae; }
+
+        .btn-plain.btn-small {
+            font-size: 14px;
+            line-height: 20px;
+        }
+
+        .chevron {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+
+        /* ═══ EXACT CARD COMPONENT ═══ */
+        .card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+            border: 1px solid #ebeef2;
+        }
+
+        .card-text-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .card-heading {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 24px;
+            letter-spacing: 0px;
+            color: #21272a;
+            margin: 0;
+        }
+
+        .card-body {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 20px;
+            letter-spacing: 0px;
+            color: #21272a;
+            margin: 0;
+        }
+
+        .card-actions {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        /* ═══ COMPONENT DEMO ═══ */
+        .component-demo {
+            background: #ebeef2;
+            border-radius: 16px;
+            padding: 32px;
+            margin: 32px 0;
+            border: 1px solid #dde1e6;
+        }
+
+        .demo-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b717a;
+            margin-bottom: 16px;
+        }
+
+        .button-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .card-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        /* ═══ CARDGRID PATTERN (Live Example) ═══ */
+        .cardgrid-section {
+            background: #f3f5f8;
+            padding: 80px 120px;
+        }
+
+        @media (min-width: 1024px) and (max-width: 1439px) {
+            .cardgrid-section {
+                padding-left:  clamp(32px, calc(32px + (100vw - 1024px) * 0.2115), 120px);
+                padding-right: clamp(32px, calc(32px + (100vw - 1024px) * 0.2115), 120px);
+            }
+        }
+
+        @media (max-width: 1023px) { .cardgrid-section { padding: 80px 32px; } }
+        @media (max-width: 767px) { .cardgrid-section { padding: 60px 24px; } }
+
+        .cardgrid-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .cardgrid-text {
+            max-width: 792px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .cardgrid-heading-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .cardgrid-heading {
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 36px;
+            letter-spacing: 0.1px;
+            color: #21272a;
+            margin: 0;
+        }
+
+        .cardgrid-subtitle {
+            font-size: 20px;
+            font-weight: 500;
+            line-height: 28px;
+            letter-spacing: 0px;
+            color: #21272a;
+            margin: 0;
+        }
+
+        .cardgrid-body {
+            font-size: 16px;
+            font-weight: 400;
+            line-height: 24px;
+            letter-spacing: 0px;
+            color: #21272a;
+            margin: 0;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            width: 100%;
+        }
+
+        @media (max-width: 1023px) {
+            .cards-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 599px) {
+            .cards-grid { grid-template-columns: 1fr; gap: 16px; }
+        }
+
+        .cardgrid-cta {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }
+
+        /* ═══ INFO BOX ═══ */
+        .info-box {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 32px 0;
+            border-left: 4px solid #0074bf;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .info-box h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .info-box p {
+            font-size: 14px;
+            line-height: 20px;
+            color: #4b5158;
+        }
+
+        /* ═══ FOOTER ═══ */
+        .footer {
+            background: #21272a;
+            color: #dde1e6;
+            padding: 48px 120px;
+            text-align: center;
+        }
+
+        .footer a {
+            color: #0074bf;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 1023px) { .footer { padding-left: 32px; padding-right: 32px; } }
+        @media (max-width: 767px)  { .footer { padding: 32px 24px; } }
+    </style>
+</head>
+<body>
+<a href="index.html" class="back-link">← Back to Portfolio</a>
+
+    <section class="hero">
+        <h1>Figma MCP Design-to-Code Experiment</h1>
+        <p class="hero-subtitle">Testing whether Figma's Model Context Protocol can accurately extract and code production-ready components and UI patterns</p>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <h2>The Experiment</h2>
+            <p class="section-intro">Can Figma MCP extract design specifications accurately enough to build production components? We tested this by coding increasingly complex elements—from simple buttons to multi-card marketing patterns—using only Figma MCP data and design tokens.</p>
+
+            <div class="info-box">
+                <h3>What We Built</h3>
+                <p>✅ Button component (8 appearances, 2 sizes, 5 states)<br>
+                ✅ Card component (3 appearances, text truncation)<br>
+                ✅ IconCard component (2 layouts × 3 appearances)<br>
+                ✅ Grid layout system (fluid margins, responsive)<br>
+                ✅ CardGrid pattern (multi-card layouts with Grid)<br>
+                ✅ Complete token system (primitives, semantic colors, typography)</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-alt">
+        <div class="container">
+            <h2>Button Component — 8 Appearances × 2 Sizes</h2>
+            <p class="section-intro">Foundation component supporting 8 visual styles, 2 sizes (medium and small), and 5 interactive states. Every color, spacing, and typography value extracted from Figma via MCP.</p>
+
+            <div class="component-demo">
+                <div class="demo-label">Medium Size (16px padding)</div>
+                
+                <div class="button-row">
+                    <button class="btn btn-brand">Brand</button>
+                    <button class="btn btn-default">Default</button>
+                    <button class="btn btn-secondary">Secondary</button>
+                    <button class="btn btn-positive">Positive</button>
+                </div>
+
+                <div class="button-row">
+                    <button class="btn btn-critical">Critical</button>
+                    <button class="btn btn-warning">Warning</button>
+                    <button class="btn btn-informative">Informative</button>
+                    <button class="btn btn-tertiary">Tertiary</button>
+                </div>
+
+                <div class="demo-label" style="margin-top: 32px;">Small Size (12px padding)</div>
+                
+                <div class="button-row">
+                    <button class="btn btn-small btn-brand">Brand</button>
+                    <button class="btn btn-small btn-default">Default</button>
+                    <button class="btn btn-small btn-secondary">Secondary</button>
+                    <button class="btn btn-small btn-positive">Positive</button>
+                </div>
+
+                <div class="demo-label" style="margin-top: 32px;">Plain Button — Medium Size (0px padding, 16px font)</div>
+                <div class="button-row">
+                    <button class="btn-plain">
+                        Plain Button Medium
+                        <svg class="chevron" viewBox="0 0 24 24">
+                            <path d="M9.295 20.705L7.88 19.295L15.17 12L7.88 4.705L9.295 3.295L18 12L9.295 20.705Z"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="demo-label" style="margin-top: 16px;">Plain Button — Small Size (0px padding, 14px font)</div>
+                <div class="button-row">
+                    <button class="btn-plain btn-small">
+                        Plain Button Small
+                        <svg class="chevron" viewBox="0 0 24 24">
+                            <path d="M9.295 20.705L7.88 19.295L15.17 12L7.88 4.705L9.295 3.295L18 12L9.295 20.705Z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="code-example">
+                <div class="code-header">
+                    <span class="code-title">Button Sizing — Token Values</span>
+                    <span class="code-lang">React</span>
+                </div>
+                <pre><span class="comment">// Medium size (default)</span>
+<span class="property">padding</span>: `${<span class="value">primitives.space[200].$value</span>}px`,  <span class="comment">// 16px</span>
+<span class="property">fontSize</span>: `${<span class="value">typography.body['medium-strong'].size.$value</span>}px`,  <span class="comment">// 16px</span>
+<span class="property">lineHeight</span>: `${<span class="value">typography.body['medium-strong']['line-height'].$value</span>}px`,  <span class="comment">// 24px</span>
+
+<span class="comment">// Small size</span>
+<span class="property">padding</span>: `${<span class="value">primitives.space[150].$value</span>}px`,  <span class="comment">// 12px</span>
+<span class="property">fontSize</span>: `${<span class="value">typography.body['small-strong'].size.$value</span>}px`,  <span class="comment">// 14px</span>
+<span class="property">lineHeight</span>: `${<span class="value">typography.body['small-strong']['line-height'].$value</span>}px`,  <span class="comment">// 20px</span>
+
+<span class="comment">// Plain button — Medium (0px padding, 16px font)</span>
+<span class="property">padding</span>: <span class="value">0</span>,
+<span class="property">fontSize</span>: `${<span class="value">typography.body['medium-strong'].size.$value</span>}px`,  <span class="comment">// 16px</span>
+<span class="property">lineHeight</span>: `${<span class="value">typography.body['medium-strong']['line-height'].$value</span>}px`,  <span class="comment">// 24px</span>
+
+<span class="comment">// Plain button — Small (0px padding, 14px font)</span>
+<span class="property">padding</span>: <span class="value">0</span>,
+<span class="property">fontSize</span>: `${<span class="value">typography.body['small-strong'].size.$value</span>}px`,  <span class="comment">// 14px</span>
+<span class="property">lineHeight</span>: `${<span class="value">typography.body['small-strong']['line-height'].$value</span>}px`,  <span class="comment">// 20px</span></pre>
+            </div>
+
+            <div class="info-box">
+                <h3>Token Precision Example</h3>
+                <p><strong>Critical Button Hover State:</strong> Figma MCP suggested a darker red, but the token system revealed the correct value: <code>fuschia.600 (#942151)</code> — not a darker shade of red. Small differences like this compound across an entire system.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <h2>Card Component</h2>
+            <p class="section-intro">Flexible content container with heading, body text, and action buttons. Built with complete token integration for padding (16px), radius (16px), and typography.</p>
+
+            <div class="component-demo">
+                <div class="demo-label">Card Component (Default Appearance on Grey Background)</div>
+                
+                <div class="card-row">
+                    <div class="card">
+                        <div class="card-text-container">
+                            <h3 class="card-heading">Advanced Analytics</h3>
+                            <p class="card-body">Gain deep insights into your data with powerful visualization tools and real-time reporting capabilities.</p>
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn-plain btn-small">
+                                Learn more
+                                <svg class="chevron" viewBox="0 0 24 24">
+                                    <path d="M9.295 20.705L7.88 19.295L15.17 12L7.88 4.705L9.295 3.295L18 12L9.295 20.705Z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-text-container">
+                            <h3 class="card-heading">Seamless Integration</h3>
+                            <p class="card-body">Connect with your tools through our API and pre-built integrations.</p>
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn-plain btn-small">
+                                View integrations
+                                <svg class="chevron" viewBox="0 0 24 24">
+                                    <path d="M9.295 20.705L7.88 19.295L15.17 12L7.88 4.705L9.295 3.295L18 12L9.295 20.705Z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="code-example">
+                <div class="code-header">
+                    <span class="code-title">Card Styling — 100% Token Values</span>
+                    <span class="code-lang">React</span>
+                </div>
+                <pre><span class="keyword">const</span> cardStyles = {
+  <span class="property">backgroundColor</span>: <span class="value">getColor('surface')</span>,       <span class="comment">// #ffffff</span>
+  <span class="property">borderRadius</span>: `${<span class="value">primitives['border-radius'][4].$value</span>}px`, <span class="comment">// 16px</span>
+  <span class="property">padding</span>: `${<span class="value">primitives.space[200].$value</span>}px`,  <span class="comment">// 16px</span>
+  <span class="property">gap</span>: `${<span class="value">primitives.space[300].$value</span>}px`       <span class="comment">// 24px</span>
+};
+
+<span class="comment">// Typography: heading.medium</span>
+<span class="property">fontSize</span>: <span class="value">16</span>, <span class="property">fontWeight</span>: <span class="value">600</span>, <span class="property">lineHeight</span>: <span class="value">24</span>
+
+<span class="comment">// Typography: body.small</span>
+<span class="property">fontSize</span>: <span class="value">14</span>, <span class="property">fontWeight</span>: <span class="value">400</span>, <span class="property">lineHeight</span>: <span class="value">20</span></pre>
+            </div>
+
+            <div class="info-box">
+                <h3>3 Card Appearances Available</h3>
+                <p><strong>Default:</strong> White background (#ffffff), use on grey backgrounds<br>
+                <strong>Subtle:</strong> Grey background (#f3f5f8), use on white backgrounds<br>
+                <strong>None:</strong> Transparent, no padding/radius, content only</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-alt">
+        <div class="container">
+            <h2>Grid Layout System</h2>
+            <p class="section-intro">Foundation layout component with fluid responsive margins that adapt smoothly across viewports.</p>
+
+            <div class="info-box">
+                <h3>The Challenge: Content vs. Container</h3>
+                <p>Cards should maintain their designed size while margins handle viewport adaptation. The solution: apply fluid margins to the container (Grid), not the content (Cards).</p>
+            </div>
+
+            <div class="code-example">
+                <div class="code-header">
+                    <span class="code-title">Grid.jsx — Fluid Margin Implementation</span>
+                    <span class="code-lang">CSS</span>
+                </div>
+                <pre><span class="comment">/* ≥1440px: Fixed 120px margins */</span>
+<span class="keyword">padding</span>: <span class="value">80px 120px</span>;
+
+<span class="comment">/* 1024-1440px: Fluid scaling (32px → 120px) */</span>
+<span class="keyword">@media</span> (min-width: 1024px) and (max-width: 1439px) {
+  <span class="keyword">padding-left</span>: <span class="value">clamp(32px, calc(32px + (100vw - 1024px) * 0.2115), 120px)</span>;
+  <span class="keyword">padding-right</span>: <span class="value">clamp(32px, calc(32px + (100vw - 1024px) * 0.2115), 120px)</span>;
+}
+
+<span class="comment">/* <1024px: Fixed 32px, content reflows */</span>
+<span class="keyword">@media</span> (max-width: 1023px) {
+  <span class="keyword">padding</span>: <span class="value">80px 32px</span>;
+}</pre>
+            </div>
+
+            <div class="info-box">
+                <h3>How It Works</h3>
+                <p><strong>Formula:</strong> clamp(32px, calc(32px + (100vw - 1024px) * 0.2115), 120px)<br>
+                <strong>Breakdown:</strong> Range = 1440 - 1024 = 416px. Margin difference = 120 - 32 = 88px. Rate = 88/416 = 0.2115<br>
+                <strong>Result:</strong> Margins scale linearly with viewport width between breakpoints.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="cardgrid-section">
+        <div class="cardgrid-content">
+            <div class="cardgrid-text">
+                <div class="cardgrid-heading-group">
+                    <h2 class="cardgrid-heading">CardGrid Pattern</h2>
+                    <p class="cardgrid-subtitle">Multi-card marketing layout using Grid system</p>
+                </div>
+                <p class="cardgrid-body">This pattern uses the Grid component as its foundation. Cards maintain fixed width (using 1fr grid columns) while the Grid's fluid margins handle viewport adaptation.</p>
+            </div>
+
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-text-container">
+                        <h3 class="card-heading">Grid Foundation</h3>
+                        <p class="card-body">CardGrid wraps content in Grid component. Grid handles responsive margins (120px → 32px). Cards use CSS Grid with 1fr columns.</p>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn-plain btn-small">
+                            See Grid code
+                            <svg class="chevron" viewBox="0 0 24 24">
+                                <path d="M9.295 20.705L7.88 19.295L15.17 12L7.88 4.705L9.295 3.295L18 12L9.295 20.705Z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-text-container">
+                        <h3 class="card-heading">Pattern Structure</h3>
+                        <p class="card-body">Heading (28px/700), subtitle (20px/500), body (16px/400), card grid, and brand CTA—all extracted from Figma.</p>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn-plain btn-small">
+                            View pattern
+                            <svg class="chevron" viewBox="0 0 24 24">
+                                <path d="M9.295 20.705L7.88 19.295L15.17 12L7.88 4.705L9.295 3.295L18 12L9.295 20.705Z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-text-container">
+                        <h3 class="card-heading">Responsive Behavior</h3>
+                        <p class="card-body">3-col grid on desktop. 2-col on tablet. 1-col on mobile. Grid margins adapt fluidly, cards reflow naturally.</p>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn-plain btn-small">
+                            Test responsive
+                            <svg class="chevron" viewBox="0 0 24 24">
+                                <path d="M9.295 20.705L7.88 19.295L15.17 12L7.88 4.705L9.295 3.295L18 12L9.295 20.705Z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cardgrid-cta">
+                <button class="btn btn-brand">Explore the components</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <h2>Findings</h2>
+            <p class="section-intro">What we learned about Figma MCP's capabilities for design-to-code workflows.</p>
+
+            <div class="info-box">
+                <h3>✅ Figma MCP Excels At:</h3>
+                <p>• Component structure and variant properties (75-80% accuracy baseline)<br>
+                • Default state extraction<br>
+                • Spacing and layout relationships<br>
+                • Typography base values</p>
+            </div>
+
+            <div class="info-box" style="border-left-color: #d02670;">
+                <h3>⚠️ Requires Token System For:</h3>
+                <p>• Interactive states (hover, active, disabled, selected)<br>
+                • Precise color values across all variants<br>
+                • Edge cases (e.g., plain button padding: 0px not 16px)<br>
+                • The final 20-25% to reach 100% accuracy</p>
+            </div>
+
+            <div class="info-box" style="border-left-color: #1b883c;">
+                <h3>💡 Key Insight: Separation of Concerns</h3>
+                <p>The Grid + CardGrid pattern demonstrates a critical architectural decision: layout systems (Grid) should handle responsive behavior, while content components (Card) maintain their designed properties. This separation enables cards to stay fixed-size while margins adapt fluidly.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p>Built with <a href="https://www.figma.com" target="_blank">Figma MCP</a>, React, and comprehensive design tokens</p>
+    </footer>
+
+</body>
+</html>

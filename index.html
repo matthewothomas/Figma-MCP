@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Design Systems Portfolio — Matthew Thomas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    background: #0f0f0f;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+  
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  
+  /* Hero Section */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 120px 0 80px;
+    position: relative;
+  }
+  
+  .hero-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: #c84b31;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+  
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(48px, 8vw, 96px);
+    line-height: 1.1;
+    margin-bottom: 32px;
+    font-weight: 700;
+  }
+  
+  .hero-subtitle {
+    font-size: clamp(18px, 3vw, 28px);
+    color: rgba(255,255,255,0.6);
+    line-height: 1.4;
+    max-width: 800px;
+    margin-bottom: 80px;
+    font-weight: 300;
+  }
+  
+  /* Project Grid */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-bottom: 120px;
+  }
+  
+  .project-card {
+    background: rgba(255,255,255,0.04);
+    padding: 64px 48px;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  
+  .project-card:hover {
+    background: rgba(255,255,255,0.08);
+    transform: translateY(-8px);
+    border-color: rgba(255,255,255,0.2);
+  }
+  
+  .project-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 72px;
+    color: rgba(255,255,255,0.15);
+    line-height: 1;
+    margin-bottom: 24px;
+    transition: color 0.3s;
+  }
+  
+  .project-card:hover .project-num {
+    color: rgba(255,255,255,0.3);
+  }
+  
+  .project-card[data-accent="red"]:hover .project-num {
+    color: #c84b31;
+    opacity: 0.5;
+  }
+  
+  .project-card[data-accent="blue"]:hover .project-num {
+    color: #0074bf;
+    opacity: 0.5;
+  }
+  
+  .project-title {
+    font-size: 28px;
+    color: #fff;
+    font-weight: 500;
+    margin-bottom: 16px;
+  }
+  
+  .project-desc {
+    font-size: 16px;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.7;
+    margin-bottom: 32px;
+    flex-grow: 1;
+  }
+  
+  .project-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 32px;
+  }
+  
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  
+  .stat-value {
+    font-size: 14px;
+    color: rgba(255,255,255,0.7);
+    font-weight: 500;
+  }
+  
+  .project-cta {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .project-card:hover .project-cta {
+    color: rgba(255,255,255,0.9);
+  }
+  
+  .arrow {
+    transition: transform 0.3s;
+  }
+  
+  .project-card:hover .arrow {
+    transform: translateX(4px);
+  }
+  
+  /* Footer */
+  .footer {
+    padding: 60px 0;
+    text-align: center;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  
+  .footer p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.3);
+  }
+  
+  /* Responsive */
+  @media (max-width: 768px) {
+    .projects-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .hero {
+      padding: 80px 0 60px;
+    }
+    
+    .container {
+      padding: 0 24px;
+    }
+    
+    .project-card {
+      padding: 48px 32px;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div class="hero-tag">Portfolio 2025–2026</div>
+      <h1 class="hero-title">Design Systems Work</h1>
+      <p class="hero-subtitle">Two comprehensive case studies exploring AI-assisted approaches to building and documenting design systems</p>
+      
+      <div class="projects-grid">
+        <a href="ai-documentation.html" class="project-card" data-accent="red">
+          <span class="project-num">01</span>
+          <h2 class="project-title">AI-Assisted Documentation</h2>
+          <p class="project-desc">Complete workflow for generating accurate, citation-backed design system documentation using Claude AI and Figma MCP integration</p>
+          
+          <div class="project-stats">
+            <div class="stat-row">
+              <span class="stat-label">Components</span>
+              <span class="stat-value">31 documented</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Accuracy</span>
+              <span class="stat-value">96% verified</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Platforms</span>
+              <span class="stat-value">Web + App</span>
+            </div>
+          </div>
+          
+          <span class="project-cta">View Case Study <span class="arrow">→</span></span>
+        </a>
+
+        <a href="figma-mcp.html" class="project-card" data-accent="blue">
+          <span class="project-num">02</span>
+          <h2 class="project-title">Figma MCP Design-to-Code</h2>
+          <p class="project-desc">Testing design-to-code accuracy using Figma's Model Context Protocol to build production-ready React components with complete token integration</p>
+          
+          <div class="project-stats">
+            <div class="stat-row">
+              <span class="stat-label">Components</span>
+              <span class="stat-value">8 built</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Baseline</span>
+              <span class="stat-value">75-80% accurate</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">With Tokens</span>
+              <span class="stat-value">100% precise</span>
+            </div>
+          </div>
+          
+          <span class="project-cta">View Showcase <span class="arrow">→</span></span>
+        </a>
+      </div>
+    </div>
+    
+    <div class="footer">
+      <p>Matthew Thomas · Design Systems Portfolio</p>
+    </div>
+  </div>
+</body>
+</html>
